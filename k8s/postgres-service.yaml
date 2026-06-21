@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sage-postgres
+  labels:
+    app: sage-postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: sage-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

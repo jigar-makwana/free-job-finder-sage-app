@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sage-ai-gateway
+  labels:
+    app: sage-ai-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sage-ai-gateway
+  template:
+    metadata:
+      labels:
+        app: sage-ai-gateway
+    spec:
+      containers:
+        - name: ai-gateway
+          image: sage-ai-gateway:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4100
+          env:
+            - name: PORT
+              value: "4100"
+            - name: OLLAMA_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_BASE_URL
+            - name: LOCAL_AI_BACKEND
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LOCAL_AI_BACKEND
+                  optional: true
+            - name: OLLAMA_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_MODEL
+            - name: LLAMA_CPP_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_BASE_URL
+                  optional: true
+            - name: LLAMA_CPP_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_MODEL
+                  optional: true
+            - name: OLLAMA_EMBED_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_EMBED_MODEL
+                  optional: true
+            - name: LLAMA_CPP_EMBED_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_EMBED_MODEL
+                  optional: true
+            - name: LLAMA_CPP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_API_KEY
+                  optional: true
+            - name: OLLAMA_KEEP_ALIVE
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_KEEP_ALIVE
+            - name: OLLAMA_NUM_CTX
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_NUM_CTX
+            - name: AI_GATEWAY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: AI_GATEWAY_TOKEN
+            - name: CLOUD_FALLBACK_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CLOUD_FALLBACK_ENABLED
+            - name: CLOUD_API_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CLOUD_API_BASE
+            - name: CLOUD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CLOUD_API_KEY
+            - name: CLOUD_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CLOUD_MODEL
+          # Gives the process room to come up (e.g. during a kind/node restart
+          # storm) before readiness/liveness start counting failures.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 4100
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4100
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4100
+            periodSeconds: 15

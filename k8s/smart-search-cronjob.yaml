@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sage-smart-search-cron
+spec:
+  # Every 20 min, trigger the smart-search tick. The API processes every user
+  # with at least one saved role profile, crawling sources/aggregators and then
+  # reviewing each user's pending listings up to SMART_SEARCH_CYCLE_CAP.
+  # concurrencyPolicy: Forbid prevents overlapping ticks.
+  schedule: "*/20 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger
+              image: curlimages/curl:8.12.1
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: CRAWLER_CRON_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: sage-secrets
+                      key: CRAWLER_CRON_TOKEN
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  curl -fsS -X POST "http://sage-api:4000/api/internal/smart-search/tick"
+                  -H "x-crawler-cron-token: ${CRAWLER_CRON_TOKEN}"
+                  -H "Content-Type: application/json"
+                  -d '{}'

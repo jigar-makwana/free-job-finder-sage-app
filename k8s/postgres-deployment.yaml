@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sage-postgres
+  labels:
+    app: sage-postgres
+spec:
+  replicas: 1
+  # Single replica on an RWO volume: replace the old pod before starting the new
+  # one to avoid a multi-attach deadlock on image/config changes.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sage-postgres
+  template:
+    metadata:
+      labels:
+        app: sage-postgres
+    spec:
+      containers:
+        - name: postgres
+          # pgvector-enabled Postgres 16 (drop-in for postgres:16) so semantic
+          # memory can use the `vector` extension in the same database.
+          image: pgvector/pgvector:pg16
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: jobsearch
+            - name: POSTGRES_USER
+              value: tracker
+            # Internal DB password from the Secret (must match the password in
+            # POSTGRES_URL). The bootstrap generates a random value; for manual
+            # setup, set both to the same string. The DB is ClusterIP-only.
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: sage-postgres-data

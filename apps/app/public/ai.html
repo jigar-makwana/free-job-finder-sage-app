@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI &amp; Connections | Free Job Finder Sage</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="ai-page">
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit">Sign in</button>
+            </div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit" class="secondary">Create profile</button>
+            </div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html" class="active">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="ai-main">
+      <section class="card chat-shell">
+        <div class="chat-toolbar">
+          <label class="sr-only" for="ai-tab-model">Model</label>
+          <select id="ai-tab-model" name="aiTabModel" aria-label="Model" title="Model">
+            <option value="">Local (default router)</option>
+          </select>
+          <label class="chat-reasoning-toggle" title="Let the model think step-by-step before answering (slower, local only)">
+            <input id="ai-tab-reasoning" type="checkbox" />
+            <span>Deep reasoning</span>
+          </label>
+          <div class="chat-toolbar-actions">
+            <button id="ai-tab-refresh-semantic" class="secondary" type="button">Refresh memory</button>
+            <button id="ai-tab-clear-semantic" class="danger" type="button">Clear semantic</button>
+            <button id="ai-tab-clear" class="danger" type="button">Clear chat</button>
+          </div>
+        </div>
+
+        <div id="ai-tab-route" class="route-status" aria-live="polite"></div>
+
+        <div class="chat-log chat-log-full" id="ai-tab-log"></div>
+
+        <form id="ai-tab-form" class="chat-composer">
+          <label class="sr-only" for="ai-tab-message">Message</label>
+          <textarea
+            id="ai-tab-message"
+            name="aiTabMessage"
+            rows="1"
+            placeholder="Message edge AI…  (Enter to send · Shift+Enter for a new line)"
+          ></textarea>
+          <div id="ai-long-paste-panel" class="chat-long-paste-panel" hidden>
+            <div>
+              <strong id="ai-long-paste-summary">Large paste detected.</strong>
+              <span>Analyze JD is safer for long job descriptions and keeps chat history clean.</span>
+            </div>
+            <div class="chat-long-paste-actions">
+              <button id="ai-analyze-instead" class="secondary" type="button">Analyze JD instead</button>
+              <button id="ai-dismiss-long-paste" class="linklike" type="button">Keep chatting</button>
+            </div>
+          </div>
+          <div class="chat-composer-hint">Enter to send · Shift+Enter for a new line</div>
+          <div id="ai-tab-ready-state" class="chat-ready-state" data-state="loading" aria-live="polite">AI loading...</div>
+        </form>
+        <div id="ai-tab-feedback" class="feedback"></div>
+      </section>
+
+      <details class="advanced-drawer" id="jd-drawer">
+        <summary>Analyze a Job Description</summary>
+        <div class="advanced-body">
+          <section class="card">
+            <p class="muted">Paste a JD for a structured match analysis (score, requirements, gaps, tailoring) — it won't clutter your chat history.</p>
+            <form id="jd-form">
+              <div class="grid">
+                <div>
+                  <label for="jd-role">Target role (optional)</label>
+                  <input id="jd-role" name="jdRole" placeholder="Senior Platform Engineer" />
+                </div>
+                <div>
+                  <label for="jd-company">Company (optional)</label>
+                  <input id="jd-company" name="jdCompany" placeholder="Acme" />
+                </div>
+              </div>
+              <label for="jd-text" style="margin-top: 10px;">Job description</label>
+              <textarea id="jd-text" name="jdText" rows="6" placeholder="Paste the full job description here… or load it from a screenshot/PDF below."></textarea>
+              <input id="jd-image-input" type="file" accept=".png,.jpg,.jpeg,.webp,image/*,.pdf,.docx,.txt" style="display: none;" />
+              <div class="actions" style="margin-top: 10px;">
+                <button id="jd-analyze" type="submit">Analyze JD</button>
+                <button id="jd-from-image" type="button" class="secondary">From screenshot / file</button>
+                <span id="jd-image-status" class="muted"></span>
+              </div>
+            </form>
+            <div id="jd-feedback" class="feedback"></div>
+            <div id="jd-result" class="jd-result"></div>
+          </section>
+        </div>
+      </details>
+
+      <details class="advanced-drawer">
+        <summary>Advanced — semantic memory &amp; cloud models</summary>
+        <div class="advanced-body">
+          <section class="card">
+            <div class="section-head">
+              <div>
+                <h2>User Profile</h2>
+                <p class="muted">What the AI remembers about you. Confirm AI guesses, reject what's wrong, or add your own.</p>
+              </div>
+              <div class="actions">
+                <button id="ai-tab-refresh-profile" class="secondary" type="button">Refresh</button>
+                <button id="ai-tab-rebuild-profile" class="secondary" type="button">Learn from resumes &amp; profiles</button>
+              </div>
+            </div>
+            <div id="ai-tab-user-profile" class="profile-panel"></div>
+
+            <form id="ai-profile-rewrite-form" class="rewrite-form">
+              <label for="ai-profile-rewrite">Ask AI to fix your profile</label>
+              <div class="rewrite-row">
+                <input id="ai-profile-rewrite" name="profileRewrite" placeholder="e.g. I'm pivoting to engineering management; drop the on-call deal-breaker" />
+                <button type="submit" class="secondary" id="ai-profile-rewrite-btn">Apply</button>
+              </div>
+            </form>
+
+            <form id="ai-fact-form" class="fact-form">
+              <div class="grid">
+                <div>
+                  <label for="ai-fact-category">Category</label>
+                  <select id="ai-fact-category" name="factCategory"></select>
+                </div>
+                <div>
+                  <label for="ai-fact-value">Fact</label>
+                  <input id="ai-fact-value" name="factValue" placeholder="e.g. 8 years of backend experience" />
+                </div>
+                <div>
+                  <label for="ai-fact-evidence">Note (optional)</label>
+                  <input id="ai-fact-evidence" name="factEvidence" placeholder="why / where it's from" />
+                </div>
+              </div>
+              <div class="actions" style="margin-top: 10px;">
+                <button type="submit">Add fact</button>
+              </div>
+            </form>
+
+            <details id="ai-fact-rejected-drawer" class="rejected-drawer">
+              <summary>Rejected facts</summary>
+              <div id="ai-fact-rejected" class="profile-rejected"></div>
+            </details>
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <div>
+                <h2>Semantic Memory</h2>
+                <p class="muted">Durable local memory used to personalize future AI replies.</p>
+              </div>
+            </div>
+            <div id="ai-tab-semantic-status" class="memory-status" aria-live="polite"></div>
+            <div id="ai-tab-semantic-memory" class="memory-list"></div>
+          </section>
+
+          <section class="card">
+            <h2>Cloud Model Connections</h2>
+            <p class="muted">
+              Connect your own cloud AI providers. Your API key is encrypted at rest and is never shown
+              again or sent back to the browser. Your default connection is used automatically when the
+              assistant routes a message to the cloud; sensitive messages always stay on the local model.
+            </p>
+            <form id="connection-form">
+              <div class="grid">
+                <div>
+                  <label for="provider">Provider</label>
+                  <select id="provider" name="provider"></select>
+                </div>
+                <div>
+                  <label for="label">Label (optional)</label>
+                  <input id="label" name="label" placeholder="e.g. Work OpenAI" />
+                </div>
+                <div>
+                  <label for="model">Model</label>
+                  <input id="model" name="model" placeholder="gpt-4o-mini" required />
+                </div>
+                <div id="base-url-field" style="display: none;">
+                  <label for="baseUrl">Base URL (custom)</label>
+                  <input id="baseUrl" name="baseUrl" placeholder="https://host/v1" />
+                </div>
+              </div>
+              <div class="grid" style="margin-top: 10px;">
+                <div>
+                  <label for="apiKey">API key</label>
+                  <input id="apiKey" name="apiKey" type="password" autocomplete="off" required />
+                </div>
+                <div style="display: flex; align-items: flex-end; gap: 8px;">
+                  <label style="display: flex; align-items: center; gap: 6px;">
+                    <input id="isDefault" name="isDefault" type="checkbox" />
+                    Set as default
+                  </label>
+                </div>
+              </div>
+              <div class="actions" style="margin-top: 12px;">
+                <button id="save-connection" type="submit">Save connection</button>
+                <a id="provider-docs" href="#" target="_blank" rel="noopener" class="linklike" style="display: none;">
+                  Where do I get a key?
+                </a>
+              </div>
+              <div id="connection-feedback" class="feedback"></div>
+            </form>
+
+            <div class="section-head" style="margin-top: 16px;">
+              <h2>Your Connections</h2>
+            </div>
+            <div id="connections-summary" class="muted">Loading...</div>
+            <div style="margin-top: 12px; overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Provider</th>
+                    <th>Label</th>
+                    <th>Model</th>
+                    <th>Key</th>
+                    <th>Default</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="connections-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </details>
+    </main>
+
+    <script type="module" src="ai.js?v=22"></script>
+    <script type="module" src="connections.js?v=13"></script>
+  </body>
+</html>

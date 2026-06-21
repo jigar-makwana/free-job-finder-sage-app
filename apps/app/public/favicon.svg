@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Interview tracker icon">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#0d3b66"/>
+      <stop offset="1" stop-color="#2a6f97"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="14" y="22" width="36" height="24" rx="5" fill="#fff4dc"/>
+  <rect x="24" y="16" width="16" height="7" rx="3" fill="#f4d35e"/>
+  <path d="M14 31h36" stroke="#d39b2f" stroke-width="2.5"/>
+  <circle cx="45" cy="19" r="4" fill="#f4d35e"/>
+  <path d="M45 12v4M45 22v4M38 19h4M48 19h4" stroke="#f4d35e" stroke-width="2" stroke-linecap="round"/>
+</svg>

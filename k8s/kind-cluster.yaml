@@ -1,0 +1,13 @@
+# Minimal single-node Kind cluster for the one-and-done bootstrap.
+# Used by scripts/bootstrap.sh and scripts/bootstrap.ps1.
+#
+# This is the simple, no-frills cluster. The app reaches the host's local AI runtime
+# (llama.cpp / Ollama) via `host.docker.internal`, which Kind exposes automatically.
+#
+# For the hardened variant with etcd encryption-at-rest, use
+# k8s/encryption/kind-cluster-with-encryption.yaml instead (see docs/security.md).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: sage
+nodes:
+  - role: control-plane

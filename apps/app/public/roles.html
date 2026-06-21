@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job Finder | Free Job Finder Sage</title>
+    <meta http-equiv="refresh" content="0; url=job-finder.html" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit">Sign in</button></div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit" class="secondary">Create profile</button></div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Role Search Profile</h2>
+        <p class="muted">Define your target role, keywords, and optional sources. You can run job board searches without adding career page URLs.</p>
+        <form id="role-profile-form">
+          <input type="hidden" id="profileId" name="profileId" />
+          <div class="grid" style="margin-bottom: 10px;">
+            <div>
+              <label for="role-profile-select">Saved profiles</label>
+              <select id="role-profile-select" name="roleProfileSelect"></select>
+            </div>
+            <div class="actions" style="align-self: end;">
+              <button type="button" class="secondary" id="load-profile">Load</button>
+              <button type="button" class="linklike" id="new-profile">New Profile</button>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="profileName">Profile name</label>
+              <input id="profileName" name="profileName" required placeholder="Default" />
+            </div>
+            <div>
+              <label for="targetRole">Target role</label>
+              <input id="targetRole" name="targetRole" required placeholder="Platform Engineer" />
+            </div>
+            <div>
+              <label for="targetLocation">Target location (optional)</label>
+              <input id="targetLocation" name="targetLocation" placeholder="Remote / New York" />
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="keywords">Keywords (comma-separated)</label>
+            <input id="keywords" name="keywords" placeholder="kubernetes, golang, distributed systems" />
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="careerPages">Career page URLs (one per line)</label>
+            <textarea id="careerPages" name="careerPages" style="min-height: 140px;" placeholder="https://company.com/careers"></textarea>
+          </div>
+          <div style="margin-top: 10px;">
+            <label>Job board quick links</label>
+            <div class="chip-row">
+              <label class="chip"><input type="checkbox" name="jobBoards" value="linkedin" /> LinkedIn</label>
+              <label class="chip"><input type="checkbox" name="jobBoards" value="indeed" /> Indeed</label>
+              <label class="chip"><input type="checkbox" name="jobBoards" value="glassdoor" /> Glassdoor</label>
+            </div>
+          </div>
+          <div style="margin-top: 10px;" class="muted">
+            Optional: store job board credentials (encrypted at rest). They are not used to auto-login.
+          </div>
+          <div class="grid" style="margin-top: 10px;">
+            <div>
+              <label for="linkedinUsername">LinkedIn username/email</label>
+              <input id="linkedinUsername" name="linkedinUsername" placeholder="name@email.com" />
+            </div>
+            <div>
+              <label for="linkedinPassword">LinkedIn password</label>
+              <input id="linkedinPassword" name="linkedinPassword" type="password" />
+            </div>
+            <div>
+              <label for="indeedUsername">Indeed username/email</label>
+              <input id="indeedUsername" name="indeedUsername" placeholder="name@email.com" />
+            </div>
+            <div>
+              <label for="indeedPassword">Indeed password</label>
+              <input id="indeedPassword" name="indeedPassword" type="password" />
+            </div>
+            <div>
+              <label for="glassdoorUsername">Glassdoor username/email</label>
+              <input id="glassdoorUsername" name="glassdoorUsername" placeholder="name@email.com" />
+            </div>
+            <div>
+              <label for="glassdoorPassword">Glassdoor password</label>
+              <input id="glassdoorPassword" name="glassdoorPassword" type="password" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top: 10px;">
+            <button type="submit">Save Profile</button>
+            <button type="button" class="secondary" id="run-role-search">Run Role Search</button>
+          </div>
+        </form>
+        <div id="roles-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Matched Open Roles</h2>
+        <div id="role-results-summary" class="muted">No search run yet.</div>
+        <div style="margin-top: 10px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Score</th>
+                <th>Role</th>
+                <th>Link</th>
+                <th>Source Page</th>
+              </tr>
+            </thead>
+            <tbody id="role-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </body>
+</html>

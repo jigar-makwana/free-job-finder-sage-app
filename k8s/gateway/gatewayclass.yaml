@@ -1,0 +1,9 @@
+# GatewayClass binding the Gateway API to the Envoy Gateway controller.
+# Install Envoy Gateway first:
+#   kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/download/v1.8.0/install.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller

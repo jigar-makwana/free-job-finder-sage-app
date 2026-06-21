@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sage-prefilter-cron
+spec:
+  # Every 5 min, run the Adzuna/LinkedIn pre-filter for all users with flagged
+  # listings: reject no-employer + duplicates BEFORE AI review touches them. Cheap,
+  # deterministic SQL — independent of the smart-search tick so it grinds 24/7.
+  # concurrencyPolicy: Forbid prevents overlapping runs.
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger
+              image: curlimages/curl:8.12.1
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: CRAWLER_CRON_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: sage-secrets
+                      key: CRAWLER_CRON_TOKEN
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  curl -fsS -X POST "http://sage-api:4000/api/internal/prefilter/tick"
+                  -H "x-crawler-cron-token: ${CRAWLER_CRON_TOKEN}"
+                  -H "Content-Type: application/json"
+                  -d '{}'

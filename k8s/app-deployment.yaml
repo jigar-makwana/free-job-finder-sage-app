@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sage-app
+  labels:
+    app: sage-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sage-app
+  template:
+    metadata:
+      labels:
+        app: sage-app
+    spec:
+      containers:
+        - name: app
+          image: sage-app:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          startupProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 15

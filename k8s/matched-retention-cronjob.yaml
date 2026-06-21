@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sage-matched-retention-cron
+spec:
+  # Once a day (00:30 UTC), delete approved matched listings older than
+  # RETENTION_MATCHED_DAYS (default 14) by their "Found" date, for every user, so the
+  # Matched Jobs view stays fresh and the table stays bounded.
+  # concurrencyPolicy: Forbid prevents overlapping runs.
+  schedule: "30 0 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger
+              image: curlimages/curl:8.12.1
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: CRAWLER_CRON_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: sage-secrets
+                      key: CRAWLER_CRON_TOKEN
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  curl -fsS -X POST "http://sage-api:4000/api/internal/listings/purge-old-matches"
+                  -H "x-crawler-cron-token: ${CRAWLER_CRON_TOKEN}"
+                  -H "Content-Type: application/json"
+                  -d '{}'

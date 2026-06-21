@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sources | Free Job Finder Sage</title>
+    <meta http-equiv="refresh" content="0; url=job-finder.html" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit">Sign in</button></div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit" class="secondary">Create profile</button></div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Crawler Health</h2>
+        <div class="metric-grid" style="margin-top: 10px;">
+          <div class="metric-card">
+            <div class="metric-label">Last run</div>
+            <div class="metric-value" id="crawler-last-run">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Success rate (24h)</div>
+            <div class="metric-value" id="crawler-success-rate">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">New jobs (24h)</div>
+            <div class="metric-value" id="crawler-new-jobs">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Tracked sources</div>
+            <div class="metric-value" id="crawler-source-count">-</div>
+          </div>
+        </div>
+        <div class="muted" id="crawler-health-note" style="margin-top: 10px;">Loading crawler health...</div>
+        <div style="margin-top: 10px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Finished</th>
+                <th>Status</th>
+                <th>Trigger</th>
+                <th>Sources</th>
+                <th>Jobs</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody id="crawler-runs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Global Job Sources</h2>
+        <p class="muted">Add career pages or job board URLs once and reuse them across all profiles. Import CSV, JSON, text, Excel, PDF, or Word — links are extracted, and company names are turned into job-board searches via AI.</p>
+        <form id="source-form">
+          <div class="grid">
+            <div>
+              <label for="sourceUrl">Source URL</label>
+              <input id="sourceUrl" name="sourceUrl" placeholder="https://company.com/careers" required />
+            </div>
+            <div>
+              <label for="sourceType">Source type</label>
+              <select id="sourceType" name="sourceType">
+                <option value="career_page">Career page</option>
+                <option value="job_board">Job board search</option>
+              </select>
+            </div>
+            <div>
+              <label for="sourceLabel">Label (optional)</label>
+              <input id="sourceLabel" name="sourceLabel" placeholder="Acme Careers" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top: 10px;">
+            <button type="submit">Save Source</button>
+            <button type="button" class="secondary" id="import-sources">Import Sources File</button>
+            <button type="button" class="secondary" id="crawl-sources">Crawl Sources</button>
+            <input id="import-sources-input" type="file" style="display: none;" accept=".csv,.json,.txt,.md,.xls,.xlsx,.pdf,.docx,.png,.jpg,.jpeg,.webp,image/*" />
+          </div>
+        </form>
+        <div id="sources-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Bulk Career-Page Import</h2>
+        <p class="muted">
+          Upload an Excel/CSV/text file of career-page URLs <em>or company names</em>. For company
+          names, the AI first resolves each company's careers page; then every page is crawled and the
+          model extracts structured job listings into Crawled Jobs below. Failed URLs are logged and
+          skipped without stopping the batch. Notes: pages are fetched statically (JavaScript-rendered
+          sites may yield little), and AI-guessed careers URLs can occasionally be wrong.
+        </p>
+        <div class="grid">
+          <div>
+            <label for="batch-file">URL file</label>
+            <input id="batch-file" type="file" accept=".csv,.json,.txt,.md,.xls,.xlsx,.pdf,.docx,.png,.jpg,.jpeg,.webp,image/*" />
+          </div>
+          <div>
+            <label for="batch-backend">Extraction model</label>
+            <select id="batch-backend">
+              <option value="">Local (gemma4)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions" style="margin-top: 10px;">
+          <button id="batch-start" type="button">Start Bulk Import</button>
+        </div>
+        <div id="batch-progress" class="batch-progress" style="display: none; margin-top: 12px;">
+          <div id="batch-stage" class="muted"></div>
+          <div class="progress-row">
+            <span class="progress-label">Upload</span>
+            <div class="progress-track"><div id="batch-upload-bar" class="progress-fill"></div></div>
+            <span id="batch-upload-pct" class="progress-count">0%</span>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Crawled</span>
+            <div class="progress-track"><div id="batch-crawl-bar" class="progress-fill"></div></div>
+            <span id="batch-crawl-count" class="progress-count">0/0</span>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Extracted</span>
+            <div class="progress-track"><div id="batch-extract-bar" class="progress-fill"></div></div>
+            <span id="batch-extract-count" class="progress-count">0/0</span>
+          </div>
+          <div id="batch-summary" class="muted" style="margin-top: 6px;"></div>
+          <div id="batch-errors" class="batch-errors"></div>
+        </div>
+        <div id="batch-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Saved Sources</h2>
+        <div class="actions" style="margin-top: 6px;">
+          <input id="sources-search" placeholder="Search sources..." />
+          <span id="sources-summary" class="muted">Loading sources...</span>
+        </div>
+        <div style="margin-top: 10px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-key="sourceType">Type</th>
+                <th class="sortable" data-key="label">Label</th>
+                <th class="sortable" data-key="url">URL</th>
+                <th class="sortable" data-key="enabled">Enabled</th>
+                <th class="sortable" data-key="updatedAt">Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sources-body"></tbody>
+          </table>
+        </div>
+        <div id="sources-pager" class="pager"></div>
+      </section>
+
+      <section class="card">
+        <h2>Crawled Jobs</h2>
+        <div class="actions" style="margin-top: 6px;">
+          <input id="jobs-search" placeholder="Search jobs..." />
+          <span id="jobs-summary" class="muted">No crawl run yet.</span>
+        </div>
+        <div style="margin-top: 10px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-key="title">Title</th>
+                <th class="sortable" data-key="company">Company</th>
+                <th class="sortable" data-key="location">Location</th>
+                <th class="sortable" data-key="sourceUrl">Source</th>
+                <th>Link</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-body"></tbody>
+          </table>
+        </div>
+        <div id="jobs-pager" class="pager"></div>
+      </section>
+    </main>
+
+  </body>
+</html>

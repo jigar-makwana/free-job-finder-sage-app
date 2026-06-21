@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job Finder | Free Job Finder Sage</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body>
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit">Sign in</button></div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit" class="secondary">Create profile</button></div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card finder-note">
+        <details open>
+          <summary><strong>How your job search runs — sources, schedule &amp; what's excluded</strong></summary>
+          <div class="finder-note-body">
+            <p class="muted">The app searches <strong>legitimate, accessible job sources</strong> for you and runs every saved profile through an AI reviewer that only surfaces real US roles — it rejects citizenship / security-clearance jobs, applies <strong>your own filtering criteria</strong> when you set them, and tags every match with a <strong>decision</strong> and a <strong>visa-sponsorship score</strong> so you can act on the best ones first.</p>
+            <p><strong>What's crawled, when &amp; using what data:</strong> about <strong>every 20 minutes</strong>, for <strong>each saved profile</strong>, the system turns your <strong>target role, keywords, and preferred states</strong> into searches across the sources below, saves new postings privately, and the AI reviews them before any reach Matched Jobs. Your live counts since login (crawler runs, jobs found, AI review passes) are in the <strong>Background Progress</strong> panel.</p>
+            <p><strong>How the AI decides:</strong> each posting must genuinely match one of your target roles and be US-based (US-remote is fine); citizenship-only and active-clearance roles are rejected. If you add rules in <strong>AI Filtering Criteria</strong> below (paste or upload a <code>.md</code>/<code>.txt</code>/<code>.pdf</code>/<code>.docx</code> file), they apply as <strong>extra strict gates</strong> on top. Every approved match gets a <strong>decision label</strong> — Apply now, Apply · check sponsor, Contact recruiter, or Save for later — plus a 0–100 <strong>visa-sponsorship / green-card viability score</strong>; both are shown in Matched Jobs and you can filter by decision.</p>
+            <p><strong>Sources used:</strong> Adzuna, Remotive, Arbeitnow and Jobicy job APIs, <strong>Google Jobs</strong> via SerpApi (rate-limited free tier: up to two focused searches per user per day), Brave Search discovery for crawlable company/ATS pages (rate-limited: one discovery search per saved profile per day), public LinkedIn job searches, and company career pages that allow automated access.</p>
+            <p><strong>Freshness &amp; retention:</strong> Matched Jobs shows your most recent finds first — use the <strong>Found</strong> filter to narrow to a specific day (up to 14). Matches older than <strong>14 days</strong> are deleted automatically by a daily cleanup so the list stays current; a still-live job that drops off will be re-found and re-reviewed on a later crawl.</p>
+            <p style="margin-bottom: 4px;"><strong>Not included — and why:</strong></p>
+            <ul class="muted" style="margin-top: 4px;">
+              <li><strong>Indeed &amp; Glassdoor:</strong> they actively block automated search (anti-bot "security" pages / HTTP 403) and their terms prohibit scraping, so it would fail and could get a personal account flagged. Excluded.</li>
+              <li><strong>Most company-specific career sites</strong> (e.g. <code>apple.com/careers/us/</code>): they use bot protection that blocks automated reading, so they usually can't be searched automatically — only ones that allow access are crawled.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <div class="job-finder-top-grid">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Job Finder</h2>
+            <p class="muted">Define what you want, add places to search, and let the always-on crawler stage jobs for AI review (about every 20 minutes) before approved matches enter your pipeline.</p>
+          </div>
+        </div>
+
+        <form id="role-profile-form">
+          <input type="hidden" id="profileId" name="profileId" />
+          <div class="grid" style="margin-bottom: 10px;">
+            <div>
+              <label for="role-profile-select">Saved profiles</label>
+              <select id="role-profile-select" name="roleProfileSelect"></select>
+            </div>
+            <div class="actions" style="align-self: end;">
+              <button type="button" class="secondary" id="load-profile">Edit</button>
+              <button type="button" class="danger" id="delete-profile">Delete</button>
+              <button type="button" class="linklike" id="new-profile">New Profile</button>
+            </div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="profileName">Profile name</label>
+              <input id="profileName" name="profileName" required placeholder="Default" />
+            </div>
+            <div>
+              <label for="targetRole">Target role</label>
+              <input id="targetRole" name="targetRole" required placeholder="Platform Engineer" />
+            </div>
+            <div>
+              <label for="targetLocation">Target location</label>
+              <input id="targetLocation" name="targetLocation" placeholder="Remote / Chicago" />
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="preferredStates">Preferred states</label>
+            <select id="preferredStates" name="preferredStates" class="state-select" multiple size="8"></select>
+            <p class="muted" style="margin: 6px 0 0;">
+              Soft preference only. Smart search still keeps non-preferred US jobs and US-remote roles.
+            </p>
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="keywords">Keywords</label>
+            <input id="keywords" name="keywords" placeholder="kubernetes, golang, distributed systems" />
+          </div>
+
+          <div class="actions" style="margin-top: 10px;">
+            <button type="submit" id="save-profile-button">Save Profile</button>
+            <span id="profile-edit-hint" class="muted"></span>
+          </div>
+        </form>
+        <div id="finder-feedback" class="feedback"></div>
+
+        <div style="margin-top: 14px;">
+          <h3 style="margin-bottom: 6px;">Saved Profiles</h3>
+          <p class="muted" style="margin-top: 0;">The scheduled crawler searches for jobs using every saved profile. Delete ones you no longer want crawled.</p>
+          <div class="table-scroll compact-table" style="max-height: 220px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Target role</th>
+                  <th>Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="profiles-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card job-finder-progress-card">
+        <h2>Background Progress</h2>
+        <p class="muted">Since this login session started. These refresh automatically while the crawler and AI review keep working in the background (about every 20 minutes).</p>
+
+        <div class="session-meter">
+          <div class="session-meter-head">
+            <span>Crawler</span>
+            <strong id="session-crawler-uptime">0s</strong>
+          </div>
+          <div class="progress-track"><div id="session-crawler-bar" class="progress-fill"></div></div>
+          <div class="session-meter-stats">
+            <div>
+              <span class="metric-label">Jobs found</span>
+              <strong id="session-crawler-found">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Crawler runs</span>
+              <strong id="session-crawler-runs">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="session-meter">
+          <div class="session-meter-head">
+            <span>AI review</span>
+            <strong id="session-ai-passes">0 pass(es)</strong>
+          </div>
+          <div class="progress-track"><div id="session-ai-bar" class="progress-fill"></div></div>
+          <div class="session-meter-stats">
+            <div>
+              <span class="metric-label">Jobs reviewed</span>
+              <strong id="session-ai-reviewed">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Matches added</span>
+              <strong id="session-ai-matches">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="muted" id="session-progress-note">Loading session progress...</div>
+
+        <div style="margin-top: 16px;">
+          <div class="section-head">
+            <h3>Blacklisted Companies</h3>
+            <span class="muted" id="blacklist-summary">Loading...</span>
+          </div>
+          <div class="table-scroll compact-table" style="max-height: 220px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Added</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blacklist-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div class="section-head">
+            <h3>Blacklisted Job Boards</h3>
+            <span class="muted" id="blacklist-boards-summary">Loading...</span>
+          </div>
+          <p class="muted" style="margin: 0 0 6px;">Shady or unwanted boards you've blocked. Their listings are hidden and won't be crawled. Remove one to bring it back.</p>
+          <div class="table-scroll compact-table" style="max-height: 220px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job board / source</th>
+                  <th>Added</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blacklist-boards-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+      </div>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 style="margin-bottom: 4px;">AI Filtering Criteria</h2>
+          <span id="criteria-status" class="muted">Loading...</span>
+        </div>
+        <p class="muted" style="margin-top: 0;">
+          Your own strict rules for the AI reviewer. The smart search applies these as
+          <strong>extra hard gates</strong> on top of the built-in role-fit / US-only / clearance
+          checks — e.g. "reject anything that says no sponsorship", salary floors, must-have skills.
+          Paste them below or upload a <code>.md</code>/<code>.txt</code>/<code>.pdf</code>/<code>.docx</code> file.
+        </p>
+        <textarea id="criteria-text" rows="12" spellcheck="false"
+          placeholder="e.g. Reject if the posting says &quot;no sponsorship&quot;, &quot;US citizens only&quot;, or requires a clearance. Strongly prefer DevOps / SRE / Platform / Cloud roles with AWS + Kubernetes. Reject below $115k unless sponsorship support is strong."
+          style="width: 100%; font-family: var(--mono, monospace); font-size: 13px;"></textarea>
+        <div class="actions" style="margin-top: 10px; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <button type="button" id="save-criteria">Save Criteria</button>
+          <button type="button" id="upload-criteria" class="secondary">Upload file...</button>
+          <input id="criteria-file-input" type="file" accept=".md,.markdown,.txt,.text,.json,.pdf,.docx" style="display: none;" />
+          <label style="display: inline-flex; align-items: center; gap: 6px; margin: 0;">
+            <input id="criteria-enabled" type="checkbox" checked />
+            Enabled
+          </label>
+          <span id="criteria-charcount" class="muted"></span>
+        </div>
+        <div id="criteria-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Crawler Health</h2>
+        <div class="metric-grid" style="margin-top: 10px;">
+          <div class="metric-card">
+            <div class="metric-label">Last run</div>
+            <div class="metric-value" id="crawler-last-run">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Success rate (24h)</div>
+            <div class="metric-value" id="crawler-success-rate">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">New jobs (24h)</div>
+            <div class="metric-value" id="crawler-new-jobs">-</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Tracked sources</div>
+            <div class="metric-value" id="crawler-source-count">-</div>
+          </div>
+        </div>
+        <div class="muted" id="crawler-health-note" style="margin-top: 10px;">Loading crawler health...</div>
+      </section>
+
+      <!-- Profile-only autopilot: manual source management is hidden from the main flow.
+           Saved profiles auto-generate LinkedIn/Indeed/Glassdoor searches (see roleProfiles). -->
+      <section class="card" hidden>
+        <h2>Add Search Sources</h2>
+        <p class="muted">Add career pages directly, or create job-board searches from the active profile.</p>
+        <form id="source-form">
+          <div class="grid">
+            <div>
+              <label for="sourceUrl">Source URL</label>
+              <input id="sourceUrl" name="sourceUrl" placeholder="https://company.com/careers" required />
+            </div>
+            <div>
+              <label for="sourceType">Source type</label>
+              <select id="sourceType" name="sourceType">
+                <option value="career_page">Career page</option>
+                <option value="job_board">Job board search</option>
+              </select>
+            </div>
+            <div>
+              <label for="sourceLabel">Label</label>
+              <input id="sourceLabel" name="sourceLabel" placeholder="Acme Careers" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top: 10px;">
+            <button type="submit">Save Source</button>
+            <button type="button" class="secondary" id="import-sources">Import Sources File</button>
+            <button type="button" class="secondary" id="crawl-sources">Crawl All Sources</button>
+            <input id="import-sources-input" type="file" style="display: none;" accept=".csv,.json,.txt,.md,.xls,.xlsx,.pdf,.docx,.png,.jpg,.jpeg,.webp,image/*" />
+          </div>
+        </form>
+        <div style="margin-top: 14px;">
+          <label>External job boards</label>
+          <div class="chip-row">
+            <label class="chip"><input type="checkbox" name="sourceJobBoards" value="linkedin" /> LinkedIn</label>
+            <label class="chip"><input type="checkbox" name="sourceJobBoards" value="indeed" /> Indeed</label>
+            <label class="chip"><input type="checkbox" name="sourceJobBoards" value="glassdoor" /> Glassdoor</label>
+          </div>
+          <div class="actions" style="margin-top: 10px;">
+            <button type="button" class="secondary" id="add-board-sources">Add Board Sources</button>
+          </div>
+        </div>
+        <div id="sources-feedback" class="feedback"></div>
+      </section>
+
+      <details class="advanced-drawer">
+        <summary>Advanced — bulk career-page import</summary>
+        <section class="card">
+        <h2>Bulk Career-Page Import</h2>
+        <p class="muted">Optional. Upload an xlsx/csv of company career-page URLs; the rest is handled by the always-on crawler + AI review.</p>
+        <div class="grid">
+          <div>
+            <label for="batch-file">URL or company file</label>
+            <input id="batch-file" type="file" accept=".csv,.json,.txt,.md,.xls,.xlsx,.pdf,.docx,.png,.jpg,.jpeg,.webp,image/*" />
+          </div>
+          <div>
+            <label for="batch-backend">Extraction model</label>
+            <select id="batch-backend">
+              <option value="">Local (gemma4)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions" style="margin-top: 10px;">
+          <button id="batch-start" type="button">Start Bulk Import</button>
+        </div>
+        <div id="batch-progress" class="batch-progress" style="display: none; margin-top: 12px;">
+          <div id="batch-stage" class="muted"></div>
+          <div class="progress-row">
+            <span class="progress-label">Upload</span>
+            <div class="progress-track"><div id="batch-upload-bar" class="progress-fill"></div></div>
+            <span id="batch-upload-pct" class="progress-count">0%</span>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Crawled</span>
+            <div class="progress-track"><div id="batch-crawl-bar" class="progress-fill"></div></div>
+            <span id="batch-crawl-count" class="progress-count">0/0</span>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Extracted</span>
+            <div class="progress-track"><div id="batch-extract-bar" class="progress-fill"></div></div>
+            <span id="batch-extract-count" class="progress-count">0/0</span>
+          </div>
+          <div id="batch-summary" class="muted" style="margin-top: 6px;"></div>
+          <div id="batch-errors" class="batch-errors"></div>
+        </div>
+        <div id="batch-feedback" class="feedback"></div>
+        </section>
+      </details>
+
+      <section class="card" hidden>
+        <h2>Saved Sources</h2>
+        <div class="actions" style="margin-top: 6px;">
+          <input id="sources-search" placeholder="Search sources..." />
+          <span id="sources-summary" class="muted">Loading sources...</span>
+        </div>
+        <div style="margin-top: 10px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-key="sourceType">Type</th>
+                <th class="sortable" data-key="label">Label</th>
+                <th class="sortable" data-key="url">URL</th>
+                <th class="sortable" data-key="enabled">Enabled</th>
+                <th class="sortable" data-key="updatedAt">Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sources-body"></tbody>
+          </table>
+        </div>
+        <div id="sources-pager" class="pager"></div>
+      </section>
+
+      <section class="card">
+        <h2>Matched Jobs</h2>
+        <p class="muted" style="margin-top: 0;">Only AI-approved jobs appear here.</p>
+        <div class="matched-jobs-controls">
+          <input id="jobs-search" placeholder="Search jobs..." />
+          <label>
+            Source
+            <select id="jobs-source-filter">
+              <option value="">All sources</option>
+            </select>
+          </label>
+          <label>
+            Company
+            <select id="jobs-company-filter">
+              <option value="">All companies</option>
+            </select>
+          </label>
+          <label>
+            Found
+            <select id="jobs-date-filter">
+              <option value="0">Any time</option>
+              <option value="1">Today</option>
+              <option value="2">Last 2 days</option>
+              <option value="3">Last 3 days</option>
+              <option value="4">Last 4 days</option>
+              <option value="5">Last 5 days</option>
+              <option value="6">Last 6 days</option>
+              <option value="7">Last 7 days</option>
+              <option value="8">Last 8 days</option>
+              <option value="9">Last 9 days</option>
+              <option value="10">Last 10 days</option>
+              <option value="11">Last 11 days</option>
+              <option value="12">Last 12 days</option>
+              <option value="13">Last 13 days</option>
+              <option value="14">Last 14 days</option>
+            </select>
+          </label>
+          <label>
+            Decision
+            <select id="jobs-decision-filter">
+              <option value="">All decisions</option>
+              <option value="APPLY_NOW">Apply now</option>
+              <option value="APPLY_AFTER_QUICK_SPONSOR_CHECK">Apply (check sponsor)</option>
+              <option value="CONTACT_RECRUITER_FIRST">Contact recruiter</option>
+              <option value="SAVE_FOR_LATER">Save for later</option>
+            </select>
+          </label>
+          <span id="jobs-summary" class="muted">No AI-approved jobs yet.</span>
+        </div>
+        <div style="margin-top: 10px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Actions</th>
+                <th class="sortable" data-key="title">Title</th>
+                <th class="sortable" data-key="company">Company</th>
+                <th class="sortable" data-key="location">Location</th>
+                <th class="sortable" data-key="aiDecision">Decision</th>
+                <th class="sortable" data-key="crawledAt">Found</th>
+                <th class="sortable" data-key="sourceUrl">Source</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-body"></tbody>
+          </table>
+        </div>
+        <div id="jobs-pager" class="pager"></div>
+      </section>
+
+      <section class="card">
+        <h2>Filtered by AI</h2>
+        <p class="muted" style="margin-top: 0;">Rejected jobs stay hidden from Matched Jobs, but you can inspect the reason here.</p>
+        <div class="actions" style="margin-top: 6px;">
+          <input id="filtered-search" placeholder="Search filtered jobs..." />
+          <span id="filtered-summary" class="muted">No AI-filtered jobs yet.</span>
+        </div>
+        <div style="margin-top: 10px; max-height: 280px; overflow: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Reason</th>
+                <th>Flags</th>
+                <th>Link</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="filtered-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" hidden>
+        <h2>Archive</h2>
+        <p class="muted">Archived jobs are hidden from Matched Jobs and won't be re-surfaced by future crawls. Restore one to bring it back.</p>
+        <div class="actions" style="margin-top: 6px;">
+          <input id="archive-search" placeholder="Search archive..." />
+          <span id="archive-summary" class="muted">No archived jobs yet.</span>
+        </div>
+        <div style="margin-top: 10px; max-height: 240px; overflow: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Link</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="archive-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="job-finder.js?v=27"></script>
+  </body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin | Free Job Finder Sage</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body>
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit">Sign in</button>
+            </div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit" class="secondary">Create profile</button>
+            </div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+          <a href="admin.html" hidden>Admin</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" id="admin-access-card">
+        <div class="section-head">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p class="muted">Service health, PoC metrics, recent admin events, and user management.</p>
+          </div>
+          <button id="admin-refresh" type="button">Refresh</button>
+        </div>
+        <div id="admin-feedback" class="feedback"></div>
+      </section>
+
+      <div id="admin-content" class="admin-grid" hidden>
+        <div id="admin-error-banner" class="admin-banner admin-wide" hidden></div>
+
+        <section class="card admin-wide">
+          <div class="section-head">
+            <h2>Errors by Service</h2>
+            <div class="admin-range">
+              <select id="admin-err-range" aria-label="Error chart range">
+                <option value="24h">Last 24 hours</option>
+                <option value="7d" selected>Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+                <option value="custom">Custom…</option>
+              </select>
+              <input type="datetime-local" id="admin-err-from" hidden aria-label="From" />
+              <input type="datetime-local" id="admin-err-to" hidden aria-label="To" />
+            </div>
+          </div>
+          <p class="muted admin-scope-note" id="admin-error-scope">
+            Whole app: app-owned error events grouped by service, not the signed-in profile's status.
+          </p>
+          <canvas id="admin-error-chart" height="90"></canvas>
+          <p class="muted" id="admin-error-chart-empty" hidden>No errors recorded in the window.</p>
+        </section>
+
+        <section class="card admin-wide">
+          <div class="section-head">
+            <h2>Crawl · Review · Matches</h2>
+            <div class="admin-range">
+              <select id="admin-tp-user" class="admin-only" aria-label="Throughput user">
+                <option value="__all__">All users</option>
+              </select>
+              <span class="muted" id="admin-tp-backlog"></span>
+            </div>
+          </div>
+          <p class="muted admin-scope-note" id="admin-throughput-scope" aria-live="polite">
+            All users: aggregate crawl, review, and approved-match counts.
+          </p>
+          <canvas id="admin-throughput-chart" height="90"></canvas>
+        </section>
+
+        <section class="card admin-only">
+          <h2>Smart-Search Tick Health</h2>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead><tr><th>User</th><th>Finished</th><th>Duration</th><th>Reviewed</th><th>Approved</th><th>Status</th></tr></thead>
+              <tbody id="admin-ticks-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card admin-wide">
+          <div class="section-head">
+            <h2>Job Sources &amp; Quotas</h2>
+            <span class="muted">Per-provider activity + crawl→match conversion. Quotas track free-tier search budgets.</span>
+          </div>
+          <p class="muted" style="margin-top: 0;">Web-search providers (Brave) <strong>discover</strong> links that are then crawled, so their jobs land under <code>generic</code>/<code>greenhouse</code>/<code>lever</code> — watch their <strong>Calls / Raw / Staged</strong> columns and the Web Search Discovery panel below, not the Crawled column.</p>
+          <div id="admin-quota-gauges" class="admin-quota-gauges"></div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead><tr><th>Provider</th><th>Kind</th><th>Status</th><th>24h</th><th>Pending</th><th>Crawled</th><th>Approved</th><th>Rejected</th><th>Calls</th><th>Raw</th><th>Staged</th><th>Last activity</th></tr></thead>
+              <tbody id="admin-jobsources-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card admin-wide">
+          <div class="section-head">
+            <h2>Web Search Discovery</h2>
+            <span class="muted">Raw links found by web-search providers (Brave) before crawl/AI review — staging only, not matched jobs. Scroll for more.</span>
+          </div>
+          <div class="vscroll-table">
+            <table>
+              <thead><tr><th>Provider</th><th>Status</th><th>Title</th><th>URL</th><th>Found</th></tr></thead>
+              <tbody id="admin-discovery-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card admin-only">
+          <h2>Per-User Freshness</h2>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead><tr><th>User</th><th>Last seen</th><th>Last match</th><th>Matches 24h</th><th>Total</th></tr></thead>
+              <tbody id="admin-userfresh-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>AI Hosts &amp; Storage</h2>
+          <div id="admin-aihosts" class="admin-aihosts"></div>
+          <div style="overflow-x: auto; margin-top: 10px;">
+            <table>
+              <thead><tr><th>Table</th><th>Rows</th><th>Size</th></tr></thead>
+              <tbody id="admin-tables-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>Service Health</h2>
+            <span class="muted" id="admin-health-updated">Not checked</span>
+          </div>
+          <div id="admin-health-list" class="admin-health-list"></div>
+        </section>
+
+        <section class="card admin-only">
+          <h2>Metrics</h2>
+          <div id="admin-metrics" class="metric-grid"></div>
+        </section>
+
+        <section class="card admin-only">
+          <div class="section-head">
+            <h2>Active Users</h2>
+            <span class="muted" id="admin-active-users-summary">Loading...</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Profile</th>
+                  <th>Last seen</th>
+                </tr>
+              </thead>
+              <tbody id="admin-active-users-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card admin-wide admin-only">
+          <div class="section-head">
+            <h2>Users</h2>
+            <span class="muted" id="admin-users-summary">Loading...</span>
+          </div>
+          <div class="admin-bulk-bar">
+            <span class="muted" id="admin-bulk-count">0 selected</span>
+            <button id="admin-bulk-delete" class="danger" type="button" disabled>Delete selected</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th class="admin-select-col"><input type="checkbox" id="admin-select-all" title="Select all deletable users" /></th>
+                  <th>Profile</th>
+                  <th>Status</th>
+                  <th>MFA</th>
+                  <th>Admin</th>
+                  <th>Last seen</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card admin-wide admin-only">
+          <div class="section-head">
+            <h2>Recent Events</h2>
+            <span class="muted">App-owned events only; raw pod logs stay out of the browser.</span>
+          </div>
+          <form id="admin-log-filters" class="admin-filter-row">
+            <label>
+              Service
+              <select id="admin-log-service" name="service">
+                <option value="">All services</option>
+              </select>
+            </label>
+            <label>
+              Level
+              <select id="admin-log-level" name="level">
+                <option value="">All levels</option>
+                <option value="info">Info</option>
+                <option value="warn">Warn</option>
+                <option value="error">Error</option>
+              </select>
+            </label>
+            <label>
+              Limit
+              <select id="admin-log-limit" name="limit">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+              </select>
+            </label>
+            <button type="submit" class="secondary">Apply</button>
+          </form>
+          <div id="admin-logs" class="admin-log-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <script src="vendor/chart.umd.min.js"></script>
+    <script type="module" src="admin.js?v=10"></script>
+  </body>
+</html>

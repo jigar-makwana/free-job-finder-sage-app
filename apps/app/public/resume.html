@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resume Lab | Free Job Finder Sage</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit">Sign in</button></div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;"><button type="submit" class="secondary">Create profile</button></div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Resume Lab</h2>
+        <p class="muted">Use a saved base resume, tailor it to a role, then download a Word resume and cover letter.</p>
+        <form id="resume-form">
+          <div>
+            <label for="resume-local-backend">Local backend</label>
+            <select id="resume-local-backend" name="resumeLocalBackend" style="margin-bottom: 10px;">
+              <option value="">Local (default router)</option>
+            </select>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="resume-base-select">Base resume</label>
+              <select id="resume-base-select" name="baseResumeId" required>
+                <option value="">Upload or select a base resume</option>
+              </select>
+            </div>
+            <div>
+              <label for="resume-base-label">Upload label</label>
+              <input id="resume-base-label" name="resumeBaseLabel" placeholder="Backend engineer resume" />
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="resume-file">Upload base resume</label>
+            <p class="muted" style="margin: 2px 0 6px;">
+              Upload PDF or Word (.docx). DOCX bases reuse the original document style shell; PDF bases use a clean Word template.
+            </p>
+            <div class="actions">
+              <input
+                id="resume-file"
+                name="resumeFile"
+                type="file"
+                accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              />
+              <button id="resume-upload" type="button" class="secondary" disabled>Save Base Resume</button>
+              <button id="resume-base-delete" type="button" class="linklike">Delete Selected Base</button>
+            </div>
+            <div id="resume-file-status" class="muted" style="margin-top: 6px;"></div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="roleTarget">Target role</label>
+              <input id="roleTarget" name="roleTarget" required placeholder="Senior Backend Engineer" />
+            </div>
+            <div>
+              <label for="company">Company (optional)</label>
+              <input id="company" name="company" placeholder="Acme Corp" />
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="jobDescription">Role description (optional)</label>
+            <textarea
+              id="jobDescription"
+              name="jobDescription"
+              style="min-height: 160px;"
+              placeholder="Paste the job description or requirements here."
+            ></textarea>
+          </div>
+          <div class="actions" style="margin-top: 10px;">
+            <button id="resume-generate" type="submit">Generate Resume & Cover Letter</button>
+          </div>
+        </form>
+        <div id="resume-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>AI Outputs</h2>
+        <label for="output-review">Review</label>
+        <textarea id="output-review" style="min-height: 140px;"></textarea>
+        <div class="actions" style="margin-top: 6px;"><button id="copy-review" type="button" class="secondary">Copy Review</button></div>
+
+        <label for="output-improved-resume" style="margin-top: 10px;">Improved Resume</label>
+        <textarea id="output-improved-resume" style="min-height: 220px;"></textarea>
+        <div class="actions" style="margin-top: 6px;">
+          <button id="copy-resume" type="button" class="secondary">Copy Resume</button>
+          <button id="download-resume" type="button" class="secondary" disabled>Download Resume (.docx)</button>
+        </div>
+
+        <label for="output-cover-letter" style="margin-top: 10px;">Cover Letter</label>
+        <textarea id="output-cover-letter" style="min-height: 200px;"></textarea>
+        <div class="actions" style="margin-top: 6px;">
+          <button id="copy-cover" type="button" class="secondary">Copy Cover Letter</button>
+          <button id="download-cover" type="button" class="secondary" disabled>Download Cover Letter (.docx)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Recent Resume Reviews</h2>
+        <div id="resume-history" class="chat-log"></div>
+      </section>
+    </main>
+
+    <script type="module" src="resume.js?v=14"></script>
+  </body>
+</html>

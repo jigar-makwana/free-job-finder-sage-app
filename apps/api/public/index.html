@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free Job Finder Sage</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1b1b1f;
+        --muted: #5a5a66;
+        --brand: #0d3b66;
+        --accent: #f4d35e;
+        --surface: #f7f4ef;
+        --card: #ffffff;
+        --border: #d7d2c9;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Source Serif 4", "Georgia", serif;
+        color: var(--ink);
+        background: radial-gradient(circle at top, #fffaf0 0%, var(--surface) 55%, #efeae2 100%);
+      }
+
+      header {
+        padding: 28px 24px 10px;
+        text-align: center;
+      }
+
+      header h1 {
+        margin: 0 0 8px;
+        font-size: 2.1rem;
+        letter-spacing: 0.02em;
+        color: var(--brand);
+      }
+
+      .current-profile {
+        font-family: "Inter", "Segoe UI", sans-serif;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 24px;
+        display: grid;
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 12px 30px rgba(27, 27, 31, 0.08);
+      }
+
+      .card h2 {
+        margin-top: 0;
+        font-size: 1.25rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        font-size: 0.85rem;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-family: "Inter", "Segoe UI", sans-serif;
+        font-size: 0.95rem;
+      }
+
+      textarea {
+        min-height: 80px;
+      }
+
+      button {
+        background: var(--brand);
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: var(--accent);
+        color: #3b3b3b;
+      }
+
+      button.danger {
+        background: #ba2e2e;
+      }
+
+      button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "Inter", "Segoe UI", sans-serif;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.92rem;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #e8eef6;
+        color: #16324f;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .feedback {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      .feedback.info {
+        display: block;
+        background: #eef4fb;
+        color: #1c4569;
+      }
+
+      .feedback.success {
+        display: block;
+        background: #ebf7ef;
+        color: #1f6338;
+      }
+
+      .feedback.error {
+        display: block;
+        background: #fcefee;
+        color: #8d1f1f;
+      }
+
+      .button-loading {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(27, 27, 31, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 999;
+      }
+
+      .modal.show {
+        display: flex;
+      }
+
+      .modal-card {
+        width: min(520px, 100%);
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 20px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      }
+
+      .modal-card h3 {
+        margin-top: 0;
+        color: var(--brand);
+      }
+
+      .divider {
+        margin: 16px 0;
+        border-top: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="profile-modal" class="modal">
+      <div class="modal-card">
+        <h3>Choose your profile</h3>
+        <p class="muted">Each profile has a separate tracker database.</p>
+        <div>
+          <label for="existing-profiles">Continue with existing profile</label>
+          <select id="existing-profiles"></select>
+        </div>
+        <div class="actions" style="margin-top: 12px;">
+          <button type="button" id="continue-profile">Continue</button>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <label for="new-profile-name">Create new profile</label>
+          <input id="new-profile-name" placeholder="Enter your name" />
+        </div>
+        <div class="actions" style="margin-top: 12px;">
+          <button type="button" class="secondary" id="create-profile">Create profile</button>
+        </div>
+        <div id="profile-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="current-profile" id="current-profile">Profile: not selected</div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="actions">
+          <button class="secondary" type="button" id="load-demo-top">Load Demo Data</button>
+          <button class="danger" type="button" id="restart-profile-top">Restart Profile</button>
+          <button class="secondary" type="button" id="switch-profile">Switch Profile</button>
+        </div>
+        <div id="app-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Quick Capture</h2>
+        <form id="opportunity-form">
+          <div class="grid">
+            <div>
+              <label for="company">Company</label>
+              <input id="company" name="company" placeholder="Civic Harbor" required />
+            </div>
+            <div>
+              <label for="title">Role title</label>
+              <input id="title" name="title" placeholder="Senior Platform Engineer" required />
+            </div>
+            <div>
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <option>Saved</option>
+                <option>Preparing</option>
+                <option>Applied</option>
+                <option>Recruiter Screen</option>
+                <option>Technical Screen</option>
+                <option>Panel / Onsite</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+                <option>Withdrawn</option>
+                <option>Archived</option>
+              </select>
+            </div>
+            <div>
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Dream</option>
+                <option>Practice</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid" style="margin-top: 12px;">
+            <div>
+              <label for="jobUrl">Job URL</label>
+              <input id="jobUrl" name="jobUrl" placeholder="https:// or linkedin.com/..." />
+            </div>
+            <div>
+              <label for="location">Location</label>
+              <input id="location" name="location" placeholder="Remote / Boston" />
+            </div>
+            <div>
+              <label for="nextAction">Next action</label>
+              <input id="nextAction" name="nextAction" placeholder="Follow up on Tuesday" />
+            </div>
+            <div>
+              <label for="nextActionDue">Next action due</label>
+              <input id="nextActionDue" name="nextActionDue" type="date" />
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <label for="decisionNotes">Decision notes</label>
+            <textarea id="decisionNotes" name="decisionNotes" placeholder="Why this role matters..."></textarea>
+          </div>
+          <div class="actions" style="margin-top: 16px;">
+            <button type="submit" id="submit-opportunity">Add Opportunity</button>
+          </div>
+          <div id="form-feedback" class="feedback"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Pipeline</h2>
+        <div class="muted" id="pipeline-summary">Loading...</div>
+        <div class="grid" style="margin-top: 12px;">
+          <div>
+            <label for="filter-status">Filter by status</label>
+            <select id="filter-status">
+              <option value="">All</option>
+              <option>Saved</option>
+              <option>Preparing</option>
+              <option>Applied</option>
+              <option>Recruiter Screen</option>
+              <option>Technical Screen</option>
+              <option>Panel / Onsite</option>
+              <option>Offer</option>
+              <option>Rejected</option>
+              <option>Withdrawn</option>
+              <option>Archived</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-priority">Filter by priority</label>
+            <select id="filter-priority">
+              <option value="">All</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Dream</option>
+              <option>Practice</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-company">Filter by company</label>
+            <input id="filter-company" placeholder="Company name" />
+          </div>
+          <div>
+            <label for="filter-title">Filter by role</label>
+            <input id="filter-title" placeholder="Role title" />
+          </div>
+        </div>
+        <div class="grid" style="margin-top: 12px;">
+          <div>
+            <label for="saved-views">Saved views</label>
+            <select id="saved-views"></select>
+          </div>
+          <div>
+            <label for="save-view-name">Save current filters</label>
+            <div class="actions">
+              <input id="save-view-name" placeholder="View name" />
+              <button type="button" id="save-view">Save</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 12px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Next Action</th>
+              </tr>
+            </thead>
+            <tbody id="opportunity-list"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="actions">
+          <button class="secondary" type="button" id="download-csv-bottom">Download CSV</button>
+          <button class="secondary" type="button" id="download-json-bottom">Download JSON</button>
+          <button class="danger" type="button" id="clean-dummy-bottom">Clean Dummy Entries</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const apiBase = "";
+      const activeProfileStorageKey = "sage-active-profile";
+
+      const filters = {
+        status: "",
+        priority: "",
+        company: "",
+        title: ""
+      };
+
+      let activeProfileId = "";
+      let activeProfileName = "";
+
+      const profileModal = document.getElementById("profile-modal");
+      const existingProfiles = document.getElementById("existing-profiles");
+      const profileFeedback = document.getElementById("profile-feedback");
+
+      const appFeedback = document.getElementById("app-feedback");
+      const form = document.getElementById("opportunity-form");
+      const submitButton = document.getElementById("submit-opportunity");
+      const formFeedback = document.getElementById("form-feedback");
+      const submitButtonDefaultText = submitButton.textContent;
+
+      function setFeedback(element, message, type) {
+        if (!message) {
+          element.className = "feedback";
+          element.textContent = "";
+          return;
+        }
+        element.className = `feedback ${type}`;
+        element.textContent = message;
+      }
+
+      function setSubmitLoading(isLoading) {
+        if (isLoading) {
+          submitButton.disabled = true;
+          submitButton.innerHTML = '<span class="button-loading"><span class="spinner"></span>Saving...</span>';
+          return;
+        }
+        submitButton.disabled = false;
+        submitButton.textContent = submitButtonDefaultText;
+      }
+
+      function normalizeUrlInput(rawValue) {
+        const trimmed = rawValue.trim();
+        if (!trimmed) return "";
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (trimmed.includes(".")) return `https://${trimmed}`;
+        return trimmed;
+      }
+
+      function formatApiError(error) {
+        try {
+          const parsed = JSON.parse(error.message);
+          const fieldErrors = parsed?.error?.fieldErrors;
+          if (fieldErrors) {
+            const firstField = Object.keys(fieldErrors)[0];
+            const firstMessage = fieldErrors[firstField]?.[0];
+            if (firstMessage) {
+              return `${firstField}: ${firstMessage}`;
+            }
+          }
+        } catch {
+          return "Could not complete the action. Please try again.";
+        }
+        return "Could not complete the action. Please try again.";
+      }
+
+      function hasActiveFilters() {
+        return Object.values(filters).some((value) => value !== "");
+      }
+
+      function updateCurrentProfileBanner() {
+        const banner = document.getElementById("current-profile");
+        banner.textContent = `Profile: ${activeProfileName || activeProfileId || "not selected"}`;
+      }
+
+      async function fetchJson(path, options = {}, includeProfile = true) {
+        const headers = {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        };
+        if (includeProfile && activeProfileId) {
+          headers["X-Profile-Id"] = activeProfileId;
+        }
+
+        const res = await fetch(`${apiBase}${path}`, {
+          ...options,
+          headers
+        });
+
+        if (!res.ok) {
+          const error = await res.json().catch(() => ({ error: "Unknown error" }));
+          throw new Error(JSON.stringify(error));
+        }
+        return res.json();
+      }
+
+      async function loadProfilesForModal() {
+        const profiles = await fetchJson("/api/profiles", {}, false);
+        existingProfiles.innerHTML = "";
+        profiles.forEach((profile) => {
+          const option = document.createElement("option");
+          option.value = profile.id;
+          option.textContent = profile.displayName;
+          option.dataset.displayName = profile.displayName;
+          existingProfiles.appendChild(option);
+        });
+        return profiles;
+      }
+
+      function showProfileModal() {
+        profileModal.classList.add("show");
+      }
+
+      function hideProfileModal() {
+        profileModal.classList.remove("show");
+      }
+
+      async function activateProfile(profileId, displayName) {
+        activeProfileId = profileId;
+        activeProfileName = displayName;
+        localStorage.setItem(activeProfileStorageKey, profileId);
+        updateCurrentProfileBanner();
+        hideProfileModal();
+        setFeedback(appFeedback, `Profile loaded: ${displayName}`, "success");
+        await Promise.all([loadOpportunities(), loadSavedViews()]);
+      }
+
+      async function loadOpportunities() {
+        const opportunities = await fetchJson("/api/opportunities");
+        const companies = await fetchJson("/api/companies");
+        const companyMap = new Map(companies.map((company) => [company.id, company]));
+
+        const filtered = opportunities.filter((opportunity) => {
+          const companyName = companyMap.get(opportunity.companyId)?.name ?? "";
+          if (filters.status && opportunity.status !== filters.status) return false;
+          if (filters.priority && opportunity.priority !== filters.priority) return false;
+          if (filters.company && !companyName.toLowerCase().includes(filters.company)) return false;
+          if (filters.title && !opportunity.title.toLowerCase().includes(filters.title)) return false;
+          return true;
+        });
+
+        const summary = document.getElementById("pipeline-summary");
+        summary.textContent = `${filtered.length} of ${opportunities.length} opportunities`;
+
+        const tbody = document.getElementById("opportunity-list");
+        tbody.innerHTML = "";
+        filtered.forEach((opportunity) => {
+          const company = companyMap.get(opportunity.companyId);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${company ? company.name : "-"}</td>
+            <td>${opportunity.title}</td>
+            <td><span class="status">${opportunity.status}</span></td>
+            <td>${opportunity.priority ?? "-"}</td>
+            <td>${opportunity.nextAction ?? "-"}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function ensureCompany(name) {
+        const companies = await fetchJson("/api/companies");
+        const found = companies.find((company) => company.name.toLowerCase() === name.toLowerCase());
+        if (found) return found;
+        return fetchJson(
+          "/api/companies",
+          {
+            method: "POST",
+            body: JSON.stringify({ name })
+          },
+          true
+        );
+      }
+
+      async function loadSavedViews() {
+        const savedViews = await fetchJson("/api/saved-views");
+        const select = document.getElementById("saved-views");
+        select.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select a view";
+        select.appendChild(placeholder);
+
+        savedViews.forEach((view) => {
+          const option = document.createElement("option");
+          option.value = view.id;
+          option.textContent = view.name;
+          option.dataset.filters = JSON.stringify(view.filters);
+          select.appendChild(option);
+        });
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        setSubmitLoading(true);
+        setFeedback(formFeedback, "Saving opportunity...", "info");
+
+        try {
+          const data = new FormData(form);
+          const company = await ensureCompany(String(data.get("company")));
+          const payload = {
+            companyId: company.id,
+            title: String(data.get("title")),
+            status: String(data.get("status")),
+            priority: String(data.get("priority")),
+            jobUrl: normalizeUrlInput(String(data.get("jobUrl"))),
+            location: String(data.get("location")),
+            nextAction: String(data.get("nextAction")),
+            nextActionDue: String(data.get("nextActionDue")),
+            decisionNotes: String(data.get("decisionNotes"))
+          };
+
+          await fetchJson("/api/opportunities", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+
+          form.reset();
+          await loadOpportunities();
+          setFeedback(
+            formFeedback,
+            hasActiveFilters()
+              ? "Opportunity added. It may be hidden by active filters."
+              : "Opportunity added.",
+            "success"
+          );
+        } catch (error) {
+          setFeedback(formFeedback, formatApiError(error), "error");
+        } finally {
+          setSubmitLoading(false);
+        }
+      });
+
+      document.getElementById("filter-status").addEventListener("change", (event) => {
+        filters.status = event.target.value;
+        loadOpportunities().catch((error) => setFeedback(appFeedback, formatApiError(error), "error"));
+      });
+
+      document.getElementById("filter-priority").addEventListener("change", (event) => {
+        filters.priority = event.target.value;
+        loadOpportunities().catch((error) => setFeedback(appFeedback, formatApiError(error), "error"));
+      });
+
+      document.getElementById("filter-company").addEventListener("input", (event) => {
+        filters.company = event.target.value.toLowerCase();
+        loadOpportunities().catch((error) => setFeedback(appFeedback, formatApiError(error), "error"));
+      });
+
+      document.getElementById("filter-title").addEventListener("input", (event) => {
+        filters.title = event.target.value.toLowerCase();
+        loadOpportunities().catch((error) => setFeedback(appFeedback, formatApiError(error), "error"));
+      });
+
+      document.getElementById("saved-views").addEventListener("change", (event) => {
+        const option = event.target.selectedOptions[0];
+        if (!option || !option.dataset.filters) return;
+
+        const viewFilters = JSON.parse(option.dataset.filters);
+        filters.status = viewFilters.status ?? "";
+        filters.priority = viewFilters.priority ?? "";
+        filters.company = viewFilters.company ?? "";
+        filters.title = viewFilters.title ?? "";
+
+        document.getElementById("filter-status").value = filters.status;
+        document.getElementById("filter-priority").value = filters.priority;
+        document.getElementById("filter-company").value = filters.company;
+        document.getElementById("filter-title").value = filters.title;
+
+        loadOpportunities().catch((error) => setFeedback(appFeedback, formatApiError(error), "error"));
+      });
+
+      document.getElementById("save-view").addEventListener("click", async () => {
+        const name = document.getElementById("save-view-name").value.trim();
+        if (!name) return;
+
+        try {
+          await fetchJson("/api/saved-views", {
+            method: "POST",
+            body: JSON.stringify({
+              name,
+              filters: {
+                status: filters.status,
+                priority: filters.priority,
+                company: filters.company,
+                title: filters.title
+              }
+            })
+          });
+          document.getElementById("save-view-name").value = "";
+          await loadSavedViews();
+          setFeedback(appFeedback, "Saved view created.", "success");
+        } catch (error) {
+          setFeedback(appFeedback, formatApiError(error), "error");
+        }
+      });
+
+      document.getElementById("load-demo-top").addEventListener("click", async () => {
+        try {
+          await fetchJson("/api/seed", { method: "POST" });
+          await Promise.all([loadOpportunities(), loadSavedViews()]);
+          setFeedback(appFeedback, "Demo data loaded for current profile.", "success");
+        } catch (error) {
+          setFeedback(appFeedback, formatApiError(error), "error");
+        }
+      });
+
+      document.getElementById("restart-profile-top").addEventListener("click", async () => {
+        if (!confirm("Restart this profile? This will clear all profile data.")) {
+          return;
+        }
+        try {
+          await fetchJson("/api/profile/reset", { method: "POST" });
+          await Promise.all([loadOpportunities(), loadSavedViews()]);
+          setFeedback(appFeedback, "Profile data cleared.", "success");
+          setFeedback(formFeedback, "", "");
+        } catch (error) {
+          setFeedback(appFeedback, formatApiError(error), "error");
+        }
+      });
+
+      document.getElementById("download-csv-bottom").addEventListener("click", () => {
+        if (!activeProfileId) return;
+        window.location.href = `/api/opportunities/export.csv?profileId=${encodeURIComponent(activeProfileId)}`;
+      });
+
+      document.getElementById("download-json-bottom").addEventListener("click", () => {
+        if (!activeProfileId) return;
+        window.location.href = `/api/backup?profileId=${encodeURIComponent(activeProfileId)}`;
+      });
+
+      document.getElementById("clean-dummy-bottom").addEventListener("click", async () => {
+        if (!confirm("Clean dummy/test/demo entries for this profile?")) {
+          return;
+        }
+        try {
+          const result = await fetchJson("/api/profile/cleanup-dummy", { method: "POST" });
+          await Promise.all([loadOpportunities(), loadSavedViews()]);
+          setFeedback(
+            appFeedback,
+            `Removed ${result.removed.companies} companies, ${result.removed.opportunities} opportunities, ${result.removed.notes} notes.`,
+            "success"
+          );
+        } catch (error) {
+          setFeedback(appFeedback, formatApiError(error), "error");
+        }
+      });
+
+      document.getElementById("switch-profile").addEventListener("click", async () => {
+        setFeedback(profileFeedback, "", "");
+        await loadProfilesForModal();
+        showProfileModal();
+      });
+
+      document.getElementById("continue-profile").addEventListener("click", async () => {
+        const option = existingProfiles.selectedOptions[0];
+        if (!option) {
+          setFeedback(profileFeedback, "Please choose a profile.", "error");
+          return;
+        }
+        await activateProfile(option.value, option.dataset.displayName || option.value);
+      });
+
+      document.getElementById("create-profile").addEventListener("click", async () => {
+        const input = document.getElementById("new-profile-name");
+        const displayName = input.value.trim();
+        if (!displayName) {
+          setFeedback(profileFeedback, "Profile name is required.", "error");
+          return;
+        }
+        try {
+          const created = await fetchJson(
+            "/api/profiles",
+            {
+              method: "POST",
+              body: JSON.stringify({ displayName })
+            },
+            false
+          );
+          input.value = "";
+          await loadProfilesForModal();
+          await activateProfile(created.id, created.displayName);
+        } catch (error) {
+          setFeedback(profileFeedback, formatApiError(error), "error");
+        }
+      });
+
+      async function initialize() {
+        updateCurrentProfileBanner();
+
+        try {
+          const profiles = await loadProfilesForModal();
+          const savedProfileId = localStorage.getItem(activeProfileStorageKey);
+
+          if (savedProfileId) {
+            const match = profiles.find((profile) => profile.id === savedProfileId);
+            if (match) {
+              await activateProfile(match.id, match.displayName);
+              return;
+            }
+          }
+
+          if (profiles.length > 0) {
+            existingProfiles.value = profiles[0].id;
+          }
+
+          showProfileModal();
+        } catch (error) {
+          setFeedback(appFeedback, formatApiError(error), "error");
+        }
+      }
+
+      initialize();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+# Route all hostnames/paths to the app's nginx Service (which serves the static
+# frontend and proxies /api to the API). Attached to the HTTPS listener.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sage-route
+  namespace: default
+spec:
+  parentRefs:
+    - name: sage-gateway
+      sectionName: https
+  hostnames:
+    - "localhost"
+    - "job-search.local"
+  rules:
+    - backendRefs:
+        - name: sage-app
+          port: 80
+---
+# Redirect plain HTTP (port 80 listener) to HTTPS so nothing is served cleartext.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sage-https-redirect
+  namespace: default
+spec:
+  parentRefs:
+    - name: sage-gateway
+      sectionName: http
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

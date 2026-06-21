@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sage-crawler-cron
+spec:
+  # SUSPENDED 2026-06-05: the smart-search tick (smart-search-cronjob) now runs the
+  # single pipeline — seed sources → crawl sources + aggregators → AI-review — for
+  # every user each tick. This scheduled crawler saved listings as `pending` without
+  # reviewing them, which left users' jobs unreviewed. Re-enable only
+  # if the smart-search tick is removed.
+  suspend: true
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger
+              image: curlimages/curl:8.12.1
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: CRAWLER_CRON_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: sage-secrets
+                      key: CRAWLER_CRON_TOKEN
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  curl -fsS -X POST "http://sage-api:4000/api/internal/crawler/run"
+                  -H "x-crawler-cron-token: ${CRAWLER_CRON_TOKEN}"
+                  -H "Content-Type: application/json"
+                  -d '{"trigger":"scheduled"}'

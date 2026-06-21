@@ -1,0 +1,31 @@
+# Edge TLS termination for the app. The Gateway terminates HTTPS (encryption in
+# transit from the browser) and forwards in-cluster to the app's nginx, which
+# proxies /api to the API. Also redirects plain HTTP to HTTPS.
+#
+# Requires a TLS Secret named `sage-tls` in this namespace — create it with
+# k8s/gateway/gen-cert.ps1 (self-signed for local) or your real cert.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: sage-gateway
+  namespace: default
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: sage-tls
+      allowedRoutes:
+        namespaces:
+          from: Same

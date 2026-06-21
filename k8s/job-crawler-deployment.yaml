@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sage-crawler
+  labels:
+    app: sage-crawler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sage-crawler
+  template:
+    metadata:
+      labels:
+        app: sage-crawler
+    spec:
+      containers:
+        - name: crawler
+          image: sage-crawler:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4200
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "100m"
+            limits:
+              memory: "1536Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 4200
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4200
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4200
+            periodSeconds: 15
+          env:
+            - name: PORT
+              value: "4200"
+            # Headless-browser rendering for JS/SPA career pages. Set to "false"
+            # to disable (lighter, but SPA pages will yield little).
+            - name: RENDER_JS
+              value: "true"
+            - name: BLOCK_PRIVATE_NETWORK_FETCHES
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: BLOCK_PRIVATE_NETWORK_FETCHES
+            - name: ADZUNA_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: ADZUNA_APP_ID
+                  optional: true
+            - name: ADZUNA_APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: ADZUNA_APP_KEY
+                  optional: true

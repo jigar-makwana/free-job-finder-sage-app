@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free Job Finder Sage</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="auth-modal" class="auth-modal">
+      <div class="auth-card">
+        <h2>Sign in with profile passcode</h2>
+        <p class="muted">No access is granted without a valid profile and passcode.</p>
+        <div class="auth-columns">
+          <form id="login-form">
+            <h3>Sign in</h3>
+            <label for="loginDisplayName">Profile name</label>
+            <input id="loginDisplayName" name="loginDisplayName" required />
+            <label for="loginPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="loginPasscode" name="loginPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit">Sign in</button>
+            </div>
+          </form>
+          <form id="signup-form">
+            <h3>Create profile</h3>
+            <label for="signupDisplayName">Profile name</label>
+            <input id="signupDisplayName" name="signupDisplayName" required />
+            <label for="signupPasscode" style="margin-top: 8px;">Passcode</label>
+            <input id="signupPasscode" name="signupPasscode" type="password" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit" class="secondary">Create profile</button>
+            </div>
+          </form>
+        </div>
+        <div id="auth-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <header>
+      <h1>Free Job Finder Sage</h1>
+      <div class="top-row">
+        <nav>
+          <a href="index.html">Dashboard</a>
+          <a href="entries.html">Entries</a>
+          <a href="graphs.html">Graphs</a>
+          <a href="ai.html">AI &amp; Connections</a>
+          <a href="resume.html">Resume Lab</a>
+          <a href="job-finder.html">Job Finder</a>
+        </nav>
+        <div class="actions">
+          <span id="user-display" class="user-chip">Not signed in</span>
+          <span id="active-user-meter" class="user-chip">Active users: -</span>
+          <button id="logout-button" class="linklike" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="actions">
+          <button class="secondary" id="import-csv-button" type="button">Load CSV</button>
+          <button class="secondary" id="import-json-button" type="button">Load JSON</button>
+          <a href="ai.html"><button class="linklike" type="button">Open AI Tab</button></a>
+        </div>
+        <input id="import-csv-input" type="file" accept=".csv,text/csv" style="display: none;" />
+        <input id="import-json-input" type="file" accept="application/json,.json" style="display: none;" />
+        <div id="app-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Add Opportunity</h2>
+        <form id="opportunity-form">
+          <div class="grid">
+            <div>
+              <label for="company">Company</label>
+              <input id="company" name="company" required />
+            </div>
+            <div>
+              <label for="title">Role title</label>
+              <input id="title" name="title" required />
+            </div>
+            <div>
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <option>Saved</option>
+                <option>Preparing</option>
+                <option>Applied</option>
+                <option>Recruiter Screen</option>
+                <option>Technical Screen</option>
+                <option>Panel / Onsite</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+                <option>Withdrawn</option>
+                <option>Archived</option>
+              </select>
+            </div>
+            <div>
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Dream</option>
+                <option>Practice</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top: 10px;">
+            <div>
+              <label for="jobUrl">Job URL</label>
+              <input id="jobUrl" name="jobUrl" placeholder="https://..." />
+            </div>
+            <div>
+              <label for="location">Location</label>
+              <input id="location" name="location" />
+            </div>
+            <div>
+              <label for="nextAction">Next action</label>
+              <input id="nextAction" name="nextAction" />
+            </div>
+            <div>
+              <label for="nextActionDue">Next action due</label>
+              <input id="nextActionDue" name="nextActionDue" type="date" />
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top: 10px;">
+            <div>
+              <label for="responseDate">Company response date</label>
+              <input id="responseDate" name="responseDate" type="date" />
+            </div>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <label for="decisionNotes">Decision notes</label>
+            <textarea id="decisionNotes" name="decisionNotes"></textarea>
+          </div>
+
+          <div class="actions" style="margin-top: 12px;">
+            <button id="submit-opportunity" type="submit">Add Opportunity</button>
+          </div>
+          <div id="form-feedback" class="feedback"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>AI Assistant (Dashboard)</h2>
+        <div class="muted">Ask AI for interview strategy or upload a file for AI-assisted table population. Supports CSV, JSON, TXT, MD, XLS, XLSX.</div>
+        <div id="dashboard-ai-route" class="route-status" aria-live="polite"></div>
+        <div class="chat-log" id="dashboard-ai-log" style="margin-top: 10px;"></div>
+        <form id="dashboard-ai-form" style="margin-top: 10px;">
+          <label for="dashboard-ai-model">Local backend</label>
+          <select id="dashboard-ai-model" name="dashboardAiModel" style="margin-bottom: 10px;">
+            <option value="">Local (default router)</option>
+          </select>
+          <label for="dashboard-ai-message">Ask AI</label>
+          <textarea id="dashboard-ai-message" name="dashboardAiMessage" placeholder="Summarize my pipeline and suggest top 3 next actions."></textarea>
+          <div class="actions" style="margin-top: 10px;">
+            <button id="dashboard-ai-send" type="submit">Send to AI</button>
+            <button id="dashboard-ai-upload" class="secondary" type="button">AI Parse File -> Populate Table</button>
+          </div>
+          <input id="dashboard-ai-file-input" type="file" style="display: none;" accept=".csv,.json,.txt,.md,.xls,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" />
+        </form>
+        <div id="dashboard-ai-feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h2>Pipeline</h2>
+        <div id="pipeline-summary" class="muted">Loading...</div>
+        <div class="grid" style="margin-top: 10px;">
+          <div>
+            <label for="filter-status">Filter by status</label>
+            <select id="filter-status">
+              <option value="">All</option>
+              <option>Saved</option>
+              <option>Preparing</option>
+              <option>Applied</option>
+              <option>Recruiter Screen</option>
+              <option>Technical Screen</option>
+              <option>Panel / Onsite</option>
+              <option>Offer</option>
+              <option>Rejected</option>
+              <option>Withdrawn</option>
+              <option>Archived</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-priority">Filter by priority</label>
+            <select id="filter-priority">
+              <option value="">All</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Dream</option>
+              <option>Practice</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-company">Filter by company</label>
+            <input id="filter-company" />
+          </div>
+          <div>
+            <label for="filter-title">Filter by role</label>
+            <input id="filter-title" />
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Next Action</th>
+              </tr>
+            </thead>
+            <tbody id="opportunity-list"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="actions">
+          <button id="download-csv-button" class="secondary" type="button">Download CSV</button>
+          <button id="download-json-button" class="secondary" type="button">Download JSON</button>
+          <a href="entries.html"><button class="linklike" type="button">Open Entries Page</button></a>
+          <button id="clean-dummy-button" class="danger" type="button">Clean Dummy Entries</button>
+        </div>
+      </section>
+
+      <section class="card" id="security-card">
+        <h2>Two-Factor Authentication</h2>
+        <p class="muted">
+          Add a second factor with an authenticator app (Google Authenticator, Authy, 1Password).
+          Optional, but strongly recommended. Your secret is encrypted at rest.
+        </p>
+        <div id="mfa-status" class="muted">Loading...</div>
+
+        <!-- Disabled state: start enrollment -->
+        <div id="mfa-setup-start" style="display: none; margin-top: 10px;">
+          <button id="mfa-begin" type="button">Enable two-factor auth</button>
+        </div>
+
+        <!-- Enrollment in progress: show secret + confirm a code -->
+        <div id="mfa-enroll" style="display: none; margin-top: 10px;">
+          <p class="muted">
+            Add this account to your authenticator app, then enter the current 6-digit code to confirm.
+          </p>
+          <div>
+            <label for="mfa-secret">Secret key (manual entry)</label>
+            <input id="mfa-secret" readonly />
+          </div>
+          <div style="margin-top: 6px;">
+            <label for="mfa-otpauth">Or use this otpauth URI</label>
+            <input id="mfa-otpauth" readonly />
+          </div>
+          <form id="mfa-enable-form" style="margin-top: 10px;">
+            <label for="mfa-enable-code">6-digit code</label>
+            <input id="mfa-enable-code" name="mfaEnableCode" inputmode="numeric" autocomplete="one-time-code" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit">Confirm &amp; enable</button>
+              <button id="mfa-enroll-cancel" type="button" class="linklike">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Recovery codes shown once after enabling -->
+        <div id="mfa-recovery" style="display: none; margin-top: 10px;">
+          <p>
+            <strong>Save these recovery codes now.</strong> Each works once if you lose your
+            authenticator. They will not be shown again.
+          </p>
+          <pre id="mfa-recovery-codes" class="recovery-codes"></pre>
+          <div class="actions">
+            <button id="mfa-recovery-copy" type="button" class="secondary">Copy codes</button>
+            <button id="mfa-recovery-done" type="button">I've saved them</button>
+          </div>
+        </div>
+
+        <!-- Enabled state: disable -->
+        <div id="mfa-enabled-actions" style="display: none; margin-top: 10px;">
+          <form id="mfa-disable-form">
+            <label for="mfa-disable-code">Enter a current code or recovery code to disable</label>
+            <input id="mfa-disable-code" name="mfaDisableCode" autocomplete="one-time-code" required />
+            <div class="actions" style="margin-top: 10px;">
+              <button type="submit" class="danger">Disable two-factor auth</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="mfa-feedback" class="feedback"></div>
+      </section>
+    </main>
+
+    <script src="vendor/xlsx.full.min.js"></script>
+    <script type="module" src="dashboard.js?v=12"></script>
+    <script type="module" src="security.js?v=2"></script>
+  </body>
+</html>

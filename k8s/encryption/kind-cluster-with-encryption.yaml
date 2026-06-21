@@ -1,0 +1,37 @@
+# Kind cluster config with etcd Secret encryption baked in at creation — the
+# RELIABLE way to enable encryption-at-rest on Kind (live-patching a running
+# control plane is finicky because the kubelet only re-reads a static manifest
+# after the pod is fully gone).
+#
+# Usage:
+#   1. Create the keyed config the apiserver will mount:
+#        mkdir enc
+#        # generate a 32-byte base64 key into enc/encryption-config.yaml using
+#        # k8s/encryption/encryption-config.example.yaml as the template.
+#   2. Create (or recreate) the cluster:
+#        kind create cluster --name sage --config kind-cluster-with-encryption.yaml
+#
+# NOTE: recreating an existing cluster destroys its etcd AND any non-retained
+# PersistentVolumes. Back up Postgres first (e.g. `pg_dump`) and restore after,
+# or snapshot the PV. The `enc` directory on the host is mounted read-only into
+# the control-plane node at /etc/kubernetes/enc.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: ./enc
+        containerPath: /etc/kubernetes/enc
+        readOnly: true
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            encryption-provider-config: /etc/kubernetes/enc/encryption-config.yaml
+          extraVolumes:
+            - name: enc
+              hostPath: /etc/kubernetes/enc
+              mountPath: /etc/kubernetes/enc
+              readOnly: true
+              pathType: DirectoryOrCreate

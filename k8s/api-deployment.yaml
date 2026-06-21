@@ -1,0 +1,229 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sage-api
+  labels:
+    app: sage-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sage-api
+  template:
+    metadata:
+      labels:
+        app: sage-api
+    spec:
+      containers:
+        - name: api
+          image: sage-api:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4000
+          env:
+            - name: PORT
+              value: "4000"
+            # Run in production mode once k8s/secrets.yaml has been populated
+            # with real values; the API refuses to boot on dev-default secrets.
+            - name: NODE_ENV
+              value: "production"
+            - name: POSTGRES_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: POSTGRES_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: JWT_SECRET
+            - name: CREDENTIALS_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CREDENTIALS_ENCRYPTION_KEY
+            - name: AI_GATEWAY_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: AI_GATEWAY_URL
+            - name: AI_GATEWAY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: AI_GATEWAY_TOKEN
+            - name: LOCAL_AI_BACKEND
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LOCAL_AI_BACKEND
+                  optional: true
+            - name: CRAWLER_SERVICE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CRAWLER_SERVICE_URL
+            - name: USER_CRAWLER_SERVICE_URL_TEMPLATE
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: USER_CRAWLER_SERVICE_URL_TEMPLATE
+                  optional: true
+            - name: CRAWLER_CRON_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CRAWLER_CRON_TOKEN
+            - name: OLLAMA_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_MODEL
+            - name: OLLAMA_NUM_CTX
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_NUM_CTX
+            - name: LLAMA_CPP_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_BASE_URL
+                  optional: true
+            - name: LLAMA_CPP_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_MODEL
+                  optional: true
+            - name: AI_TOTAL_CAPACITY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: AI_TOTAL_CAPACITY
+            - name: SMART_SEARCH_CYCLE_CAP
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: SMART_SEARCH_CYCLE_CAP
+            - name: SMART_SEARCH_PENDING_CAP_PER_PROVIDER
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: SMART_SEARCH_PENDING_CAP_PER_PROVIDER
+                  optional: true
+            - name: CORS_ALLOWED_ORIGINS
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CORS_ALLOWED_ORIGINS
+            - name: BLOCK_PRIVATE_NETWORK_FETCHES
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: BLOCK_PRIVATE_NETWORK_FETCHES
+            - name: MEMORY_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: MEMORY_ENABLED
+            - name: MEMORY_TOP_K
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: MEMORY_TOP_K
+            - name: MEMORY_MIN_SCORE
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: MEMORY_MIN_SCORE
+            # Used by the admin observability AI-host probe (Ollama embeddings host).
+            - name: OLLAMA_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_BASE_URL
+                  optional: true
+            # SerpApi Google Jobs (budgeted web-search provider in smart search).
+            - name: SERPAPI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: SERPAPI_API_KEY
+                  optional: true
+            # Brave Search API (budgeted web discovery -> crawl).
+            - name: BRAVE_SEARCH_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: BRAVE_SEARCH_API_KEY
+                  optional: true
+            - name: OLLAMA_EMBED_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: OLLAMA_EMBED_MODEL
+                  optional: true
+            - name: LLAMA_CPP_EMBED_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: LLAMA_CPP_EMBED_MODEL
+                  optional: true
+            - name: EMBED_BACKEND
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: EMBED_BACKEND
+                  optional: true
+            - name: EMBEDDING_DIMENSIONS
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: EMBEDDING_DIMENSIONS
+                  optional: true
+            - name: EMBED_DOCUMENT_PREFIX
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: EMBED_DOCUMENT_PREFIX
+                  optional: true
+            - name: EMBED_QUERY_PREFIX
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: EMBED_QUERY_PREFIX
+                  optional: true
+            - name: CLOUD_FALLBACK_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: CLOUD_FALLBACK_ENABLED
+            - name: ROUTER_MODE
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: ROUTER_MODE
+            - name: ROUTER_CLOUD_CHAR_THRESHOLD
+              valueFrom:
+                secretKeyRef:
+                  name: sage-secrets
+                  key: ROUTER_CLOUD_CHAR_THRESHOLD
+          # Gives the process room to come up (e.g. during a kind/node restart
+          # storm) before readiness/liveness start counting failures.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            periodSeconds: 15
